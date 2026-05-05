@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trombinoscope — Village Reille</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F2ED;
+    --bg2: #EDEAE3;
+    --surface: #FFFFFF;
+    --ink: #1A1916;
+    --ink2: #5A574F;
+    --ink3: #9B9890;
+    --accent: #C8602A;
+    --accent2: #E8A87C;
+    --border: rgba(26,25,22,0.1);
+    --border2: rgba(26,25,22,0.18);
+    --radius: 14px;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  html { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+  body { min-height: 100vh; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 2.5rem 2rem 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .site-title { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3.2rem); color: var(--ink); line-height: 1.05; }
+  .site-title em { color: var(--accent); font-style: italic; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 99px; font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border2); background: var(--surface); color: var(--ink); transition: all .18s; text-decoration: none; }
+  .btn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-accent:hover { background: #a84e20; border-color: #a84e20; color: #fff; }
+
+  /* ── SEARCH / FILTERS ── */
+  .controls {
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    padding: 0 2rem;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: .4; }
+  input[type=text], input[type=email], input[type=tel], select, textarea {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    padding: 9px 16px;
+    outline: none;
+    width: 100%;
+    transition: border-color .18s;
+  }
+  input[type=text]:focus, input[type=email]:focus, input[type=tel]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  .search-wrap input { padding-left: 36px; }
+  select { border-radius: 99px; cursor: pointer; }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 500;
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--ink2);
+    cursor: pointer; transition: all .15s; white-space: nowrap;
+  }
+  .pill.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* ── STATS BAR ── */
+  .stats { max-width: 1100px; margin: 1.25rem auto 0; padding: 0 2rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .stat { font-size: 12px; color: var(--ink3); }
+  .stat strong { color: var(--ink); font-weight: 500; font-size: 14px; }
+
+  /* ── GRID ── */
+  .grid {
+    max-width: 1100px;
+    margin: 1.5rem auto 4rem;
+    padding: 0 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.09); border-color: var(--border2); }
+  .card-photo {
+    width: 100%; height: 160px; object-fit: cover; display: block;
+    background: var(--bg2);
+  }
+  .card-avatar {
+    width: 100%; height: 160px; display: flex; align-items: center; justify-content: center;
+    background: var(--bg2); font-family: var(--font-display); font-size: 3rem;
+    color: var(--accent); font-style: italic; letter-spacing: -2px;
+  }
+  .card-body { padding: 14px 16px 16px; }
+  .card-name { font-family: var(--font-display); font-size: 1.15rem; line-height: 1.2; margin-bottom: 2px; }
+  .card-structure { font-size: 12px; color: var(--accent); font-weight: 500; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-job { font-size: 13px; color: var(--ink2); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); color: var(--ink3); background: var(--bg); white-space: nowrap; }
+  .tag-floor { background: #FEF3EB; color: #C8602A; border-color: #f0c9a8; }
+
+  /* ── FLOOR GROUP VIEW ── */
+  .floor-section { max-width: 1100px; margin: 0 auto 2.5rem; padding: 0 2rem; }
+  .floor-heading { font-family: var(--font-display); font-size: 1.5rem; color: var(--ink); margin-bottom: 1rem; padding-bottom: .75rem; border-bottom: 1.5px solid var(--border); display: flex; align-items: baseline; gap: .75rem; }
+  .floor-heading span { font-family: var(--font-body); font-size: 12px; color: var(--ink3); font-weight: 400; }
+  .floor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+
+  /* ── EMPTY ── */
+  .empty { grid-column: 1/-1; text-align: center; padding: 4rem 1rem; color: var(--ink3); }
+  .empty p { font-size: 1.1rem; margin-bottom: .5rem; }
+
+  /* ── MODAL OVERLAY ── */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(26,25,22,.55); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 1rem;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border-radius: 20px; width: 100%; max-width: 540px;
+    max-height: 90vh; overflow-y: auto; padding: 2rem;
+    transform: translateY(16px); transition: transform .25s;
+    border: 1.5px solid var(--border);
+  }
+  .overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+  .modal-title { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.1; }
+  .modal-close { background: none; border: 1.5px solid var(--border); border-radius: 99px; width: 32px; height: 32px; cursor: pointer; font-size: 18px; color: var(--ink2); display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .modal-close:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  /* ── FORM ── */
+  .form-section { margin-bottom: 1.5rem; }
+  .form-section legend { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; color: var(--ink3); margin-bottom: .75rem; display: block; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 4px; font-weight: 500; }
+  .field input, .field select, .field textarea { border-radius: 10px; }
+  .field textarea { border-radius: 10px; resize: vertical; min-height: 70px; line-height: 1.5; }
+  .field-full { grid-column: 1 / -1; }
+
+  /* Photo upload */
+  .photo-upload {
+    border: 2px dashed var(--border2); border-radius: 12px; padding: 1.25rem;
+    text-align: center; cursor: pointer; transition: all .18s; margin-bottom: 1rem;
+    position: relative; overflow: hidden;
+  }
+  .photo-upload:hover { border-color: var(--accent); background: #FEF3EB; }
+  .photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-upload-preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto .5rem; display: none; }
+  .photo-upload-preview.show { display: block; }
+  .photo-upload-icon { font-size: 2rem; margin-bottom: .25rem; }
+  .photo-upload p { font-size: 13px; color: var(--ink3); }
+  .photo-upload strong { color: var(--ink); font-weight: 500; }
+
+  .form-submit { width: 100%; padding: 13px; font-size: 15px; font-weight: 500; border-radius: 12px; background: var(--accent); color: #fff; border: none; cursor: pointer; font-family: var(--font-body); transition: background .18s; margin-top: .5rem; }
+  .form-submit:hover { background: #a84e20; }
+  .form-submit:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ── DETAIL MODAL ── */
+  .detail-photo { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; margin-bottom: 1rem; border: 3px solid var(--bg2); }
+  .detail-avatar { width: 90px; height: 90px; border-radius: 50%; background: var(--bg2); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 2.2rem; color: var(--accent); font-style: italic; margin-bottom: 1rem; border: 3px solid var(--bg2); }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 1rem; }
+  .detail-field { background: var(--bg); border-radius: 10px; padding: 10px 14px; }
+  .detail-field label { font-size: 11px; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; font-weight: 500; display: block; margin-bottom: 2px; }
+  .detail-field p { font-size: 14px; color: var(--ink); }
+  .detail-field.full { grid-column: 1/-1; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg); padding: 10px 20px; border-radius: 99px;
+    font-size: 13px; z-index: 200; opacity: 0; transition: all .3s; pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── VIEW TOGGLE ── */
+  .view-toggle { display: flex; gap: 0; border: 1.5px solid var(--border); border-radius: 99px; overflow: hidden; }
+  .view-toggle button { background: none; border: none; padding: 7px 13px; font-size: 12px; cursor: pointer; color: var(--ink2); font-family: var(--font-body); transition: all .15s; }
+  .view-toggle button.active { background: var(--ink); color: var(--bg); }
+
+  /* ── ADMIN BAR ── */
+  .admin-bar { background: var(--ink); color: var(--bg); padding: .6rem 2rem; font-size: 12px; text-align: center; }
+  .admin-bar a { color: var(--accent2); text-decoration: none; }
+
+  /* ── LOADING ── */
+  .loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 3rem; color: var(--ink3); font-size: 14px; grid-column: 1/-1; }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* CONFIG BANNER */
+  .config-banner { max-width: 1100px; margin: 1.5rem auto 0; padding: 0 2rem; }
+  .config-box { background: #FEF3EB; border: 1.5px solid #f0c9a8; border-radius: 14px; padding: 1.25rem 1.5rem; display: flex; align-items: flex-start; gap: 1rem; }
+  .config-box p { font-size: 13px; color: #7a3a10; line-height: 1.6; }
+  .config-box strong { font-weight: 500; }
+  .config-box code { background: rgba(200,96,42,.15); padding: 1px 6px; border-radius: 4px; font-family: monospace; font-size: 12px; }
+
+  @media (max-width: 600px) {
+    header { padding: 1.5rem 1rem 0; }
+    .controls, .stats, .grid, .floor-section { padding: 0 1rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .detail-grid { grid-template-columns: 1fr; }
+    .detail-field.full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     CONFIGURATION — À MODIFIER UNE SEULE FOIS
+     ═══════════════════════════════════════ -->
+<script>
+const CONFIG = {
+  // 1. Collez ici l'URL de votre Google Apps Script (voir README)
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby_jKFaeR4WYwNh2aBNnr4-jfjFJybMYg5RMAAoVjKHmWlqGZqy3MnTpprblVJ8KISbYw/exec',
+
+  // 2. Nom de votre tiers-lieu
+  LIEU_NOM: 'Village Reille',
+
+  // 3. Date de dernière mise à jour (format libre)
+  LAST_UPDATE: '05 mai 2025',
+
+  // 4. Votre mot de passe admin (pour supprimer des fiches)
+  ADMIN_PASSWORD: 'admin2024',
+};
+</script>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="admin-bar">
+  Mode démo — <a href="#" onclick="openConfig()">Configurer Google Sheets</a> pour activer la sauvegarde réelle
+</div>
+
+<header>
+  <div>
+    <div class="site-title">Village <em>Reille</em></div>
+    <div style="font-size:13px;color:var(--ink3);margin-top:4px;" id="lieu-label"></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-accent" onclick="openForm()">+ Ajouter ma fiche</button>
+  </div>
+</header>
+
+<!-- CONFIG BANNER (affiché si pas de script URL) -->
+<div class="config-banner" id="config-banner" style="display:none">
+  <div class="config-box">
+    <div>
+      <p><strong>Configuration requise :</strong> pour activer la sauvegarde dans Google Sheets, suivez le guide d'installation inclus dans le fichier <code>README.txt</code> joint à ce fichier HTML, puis collez l'URL du script dans la variable <code>SCRIPT_URL</code> en haut du fichier.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4" stroke="currentColor" stroke-width="1.5"/><path d="M10 10L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <input type="text" id="search" placeholder="Chercher un nom, métier, structure…" oninput="render()">
+  </div>
+  <select id="filter-floor" onchange="render()"><option value="">Tous les étages</option></select>
+  <select id="filter-job" onchange="render()"><option value="">Tous les métiers</option></select>
+  <div class="view-toggle">
+    <button id="vbtn-grid" class="active" onclick="setView('grid')">Grille</button>
+    <button id="vbtn-floor" onclick="setView('floor')">Par étage</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats" id="stats"></div>
+
+<!-- MAIN CONTENT -->
+<div id="main-content"></div>
+
+<!-- ═══ MODAL : AJOUTER SA FICHE ═══ -->
+<div class="overlay" id="form-overlay" onclick="closeOnBg(event,'form-overlay')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Ma fiche</div>
+      <button class="modal-close" onclick="closeOverlay('form-overlay')">×</button>
+    </div>
+
+    <!-- Photo -->
+    <div class="photo-upload" onclick="document.getElementById('photo-input').click()">
+      <input type="file" id="photo-input" accept="image/*" onchange="previewPhoto(event)">
+      <img id="photo-preview" class="photo-upload-preview" alt="Aperçu">
+      <div id="photo-placeholder">
+        <div class="photo-upload-icon"></div>
+        <p><strong>Cliquer pour ajouter une photo</strong><br>ou laisser vide</p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Prénom *</label>
+        <input type="text" id="f-prenom" placeholder="Marie">
+      </div>
+      <div class="field">
+        <label>Nom *</label>
+        <input type="text" id="f-nom" placeholder="Dupont">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Collectif / Structure</label>
+      <input type="text" id="f-structure" placeholder="Studio Lumière, Collectif XYZ…">
+    </div>
+
+    <div class="field">
+      <label>Métier / Activité *</label>
+      <input type="text" id="f-metier" placeholder="Designer graphique, Menuisier…">
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="f-email" placeholder="marie@exemple.com">
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="tel" id="f-tel" placeholder="06 12 34 56 78">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label>Étage</label>
+        <select id="f-etage">
+          <option value="">— choisir —</option>
+          <optgroup label="Niveaux">
+            <option>RDC</option>
+            <option>1er étage</option>
+            <option>2ème étage</option>
+            <option>3ème étage</option>
+            <option>4ème étage</option>
+            <option>Sous-sol</option>
+            <option>Extérieur</option>
+          </optgroup>
+          <optgroup label="Espaces nommés">
+            <option>Aile Dorado</option>
+            <option>Allée Louia</option>
+            <option>Chamanerie</option>
+            <option>Maison Kabibi</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label>Numéro d'atelier</label>
+        <input type="text" id="f-atelier" placeholder="A12, 03…">
+      </div>
+    </div>
+
+    <button class="form-submit" id="form-submit" onclick="submitForm()">Rejoindre l'annuaire →</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL : DÉTAIL FICHE ═══ -->
+<div class="overlay" id="detail-overlay" onclick="closeOnBg(event,'detail-overlay')">
+  <div class="modal" id="detail-content"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DONNÉES DÉMO ──────────────────────────────────────────────
+let people = [
+  {id:1,prenom:'Lucie',nom:'Bernard',structure:'Studio Lumière',metier:'Designer graphique',email:'lucie@studio.fr',tel:'06 11 22 33 44',etage:'Aile Dorado',atelier:'D04',photo:''},
+  {id:2,prenom:'Marc',nom:'Fontaine',structure:'',metier:'Développeur web',email:'marc@dev.io',tel:'07 55 44 33 22',etage:'1er étage',atelier:'107',photo:''},
+  {id:3,prenom:'Amina',nom:'Tall',structure:'Tall Architectes',metier:'Architecte',email:'amina@archi.com',tel:'06 98 76 54 32',etage:'3ème étage',atelier:'312',photo:''},
+  {id:4,prenom:'Thomas',nom:'Roux',structure:'',metier:'Photographe',email:'thomas@photo.com',tel:'06 22 33 44 55',etage:'RDC',atelier:'R02',photo:''},
+  {id:5,prenom:'Jade',nom:'Morin',structure:'Collab RSE',metier:'Consultante RSE',email:'jade@rse.fr',tel:'07 11 22 33 44',etage:'Maison Kabibi',atelier:'MK1',photo:''},
+  {id:6,prenom:'Kevin',nom:'Leroy',structure:'Imprimerie Leroy',metier:'Imprimeur / Sérigraphe',email:'kevin@imprim.fr',tel:'06 66 77 88 99',etage:'Sous-sol',atelier:'S01',photo:''},
+  {id:7,prenom:'Sara',nom:'El Amrani',structure:'',metier:'Coach & formatrice',email:'sara@coach.fr',tel:'07 33 44 55 66',etage:'Allée Louia',atelier:'L08',photo:''},
+  {id:8,prenom:'Nora',nom:'Kim',structure:'NKillus',metier:'Illustratrice',email:'nora@illus.com',tel:'06 44 55 66 77',etage:'Chamanerie',atelier:'CH2',photo:''},
+];
+let nextId = 9;
+let currentView = 'grid';
+let photoData = '';
+
+// ── INIT ──────────────────────────────────────────────────────
+document.getElementById('lieu-label').innerHTML =
+  CONFIG.LIEU_NOM +
+  (CONFIG.LAST_UPDATE ? ` &nbsp;·&nbsp; Mis à jour le ${CONFIG.LAST_UPDATE}` : '');
+if (!CONFIG.SCRIPT_URL) document.getElementById('config-banner').style.display = 'block';
+render();
+
+// ── RENDER ────────────────────────────────────────────────────
+function getFiltered() {
+  const q = (document.getElementById('search').value||'').toLowerCase();
+  const fl = document.getElementById('filter-floor').value;
+  const fj = document.getElementById('filter-job').value;
+  return people.filter(p => {
+    const fullname = (p.prenom+' '+p.nom).toLowerCase();
+    if (q && ![fullname, p.metier, p.structure, p.atelier].some(s=>(s||'').toLowerCase().includes(q))) return false;
+    if (fl && p.etage !== fl) return false;
+    if (fj && p.metier !== fj) return false;
+    return true;
+  });
+}
+
+function updateFilters() {
+  const FLOOR_ORDER = ['RDC','1er étage','2ème étage','3ème étage','4ème étage','Sous-sol','Extérieur','Aile Dorado','Allée Louia','Chamanerie','Maison Kabibi'];
+  const floors = [...new Set(people.map(p=>p.etage).filter(Boolean))].sort((a,b)=>{
+    const ia = FLOOR_ORDER.indexOf(a), ib = FLOOR_ORDER.indexOf(b);
+    if (ia===-1 && ib===-1) return a.localeCompare(b,'fr');
+    if (ia===-1) return 1; if (ib===-1) return -1;
+    return ia - ib;
+  });
+  const jobs   = [...new Set(people.map(p=>p.metier).filter(Boolean))].sort();
+  const ff = document.getElementById('filter-floor');
+  const fj = document.getElementById('filter-job');
+  const cf = ff.value, cj = fj.value;
+  ff.innerHTML = '<option value="">Tous les étages</option>' + floors.map(f=>`<option${f===cf?' selected':''}>${f}</option>`).join('');
+  fj.innerHTML = '<option value="">Tous les métiers</option>'  + jobs.map(j=>`<option${j===cj?' selected':''}>${j}</option>`).join('');
+}
+
+function initials(p) {
+  return ((p.prenom||'?')[0] + (p.nom||'?')[0]).toUpperCase();
+}
+
+function cardHTML(p) {
+  const img = p.photo
+    ? `<img class="card-photo" src="${p.photo}" alt="${p.prenom} ${p.nom}" loading="lazy">`
+    : `<div class="card-avatar">${initials(p)}</div>`;
+  return `<div class="card" onclick="openDetail(${p.id})">
+    ${img}
+    <div class="card-body">
+      <div class="card-name">${p.prenom} ${p.nom}</div>
+      ${p.structure ? `<div class="card-structure">${p.structure}</div>` : ''}
+      <div class="card-job">${p.metier||'—'}</div>
+      <div class="card-tags">
+        ${p.etage ? `<span class="tag tag-floor">${p.etage}</span>` : ''}
+        ${p.atelier ? `<span class="tag">Atelier ${p.atelier}</span>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  updateFilters();
+  const filtered = getFiltered();
+  const total = filtered.length;
+  const floors = new Set(filtered.map(p=>p.etage).filter(Boolean)).size;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><strong>${people.length}</strong> membres</div>
+    <div class="stat"><strong>${floors}</strong> étage${floors>1?'s':''}</div>
+    ${total < people.length ? `<div class="stat"><strong>${total}</strong> résultat${total>1?'s':''}</div>` : ''}
+  `;
+
+  const main = document.getElementById('main-content');
+  if (!total) {
+    main.innerHTML = '<div class="grid"><div class="empty"><p>Aucun résultat</p><span>Essayez d\'autres filtres</span></div></div>';
+    return;
+  }
+
+  if (currentView === 'floor') {
+    const FLOOR_ORDER = ['RDC','1er étage','2ème étage','3ème étage','4ème étage','Sous-sol','Extérieur','Aile Dorado','Allée Louia','Chamanerie','Maison Kabibi'];
+    const byFloor = {};
+    filtered.forEach(p => { const f = p.etage||'Non renseigné'; if (!byFloor[f]) byFloor[f]=[]; byFloor[f].push(p); });
+    main.innerHTML = Object.entries(byFloor).sort(([a],[b])=>{
+      const ia=FLOOR_ORDER.indexOf(a), ib=FLOOR_ORDER.indexOf(b);
+      if(ia===-1&&ib===-1) return a.localeCompare(b,'fr');
+      if(ia===-1) return 1; if(ib===-1) return -1;
+      return ia-ib;
+    }).map(([f,ps]) =>
+      `<div class="floor-section">
+        <div class="floor-heading">${f} <span>${ps.length} personne${ps.length>1?'s':''}</span></div>
+        <div class="floor-grid">${ps.map(cardHTML).join('')}</div>
+      </div>`
+    ).join('');
+  } else {
+    main.innerHTML = `<div class="grid">${filtered.map(cardHTML).join('')}</div>`;
+  }
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('vbtn-grid').classList.toggle('active', v==='grid');
+  document.getElementById('vbtn-floor').classList.toggle('active', v==='floor');
+  render();
+}
+
+// ── DETAIL ───────────────────────────────────────────────────
+function openDetail(id) {
+  const p = people.find(x=>x.id===id); if (!p) return;
+  const img = p.photo
+    ? `<img class="detail-photo" src="${p.photo}" alt="">`
+    : `<div class="detail-avatar">${initials(p)}</div>`;
+  document.getElementById('detail-content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem">
+      <button class="modal-close" onclick="closeOverlay('detail-overlay')">×</button>
+    </div>
+    <div style="text-align:center">${img}
+      <div class="modal-title">${p.prenom} ${p.nom}</div>
+      ${p.structure ? `<div style="color:var(--accent);font-size:13px;font-weight:500;margin-top:3px">${p.structure}</div>` : ''}
+      <div style="color:var(--ink2);font-size:14px;margin-top:4px">${p.metier||''}</div>
+    </div>
+    <div class="detail-grid" style="margin-top:1.25rem">
+      ${p.etage ? `<div class="detail-field"><label>Étage</label><p>${p.etage}</p></div>` : ''}
+      ${p.atelier ? `<div class="detail-field"><label>Atelier</label><p>${p.atelier}</p></div>` : ''}
+      ${p.email ? `<div class="detail-field full"><label>Email</label><p><a href="mailto:${p.email}" style="color:var(--accent)">${p.email}</a></p></div>` : ''}
+      ${p.tel ? `<div class="detail-field"><label>Téléphone</label><p>${p.tel}</p></div>` : ''}
+    </div>
+  `;
+  openOverlay('detail-overlay');
+}
+
+// ── FORM ─────────────────────────────────────────────────────
+function openForm() { openOverlay('form-overlay'); }
+
+function previewPhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    photoData = ev.target.result;
+    document.getElementById('photo-preview').src = photoData;
+    document.getElementById('photo-preview').classList.add('show');
+    document.getElementById('photo-placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function submitForm() {
+  const prenom = document.getElementById('f-prenom').value.trim();
+  const nom    = document.getElementById('f-nom').value.trim();
+  const metier = document.getElementById('f-metier').value.trim();
+  if (!prenom || !nom || !metier) { showToast('Prénom, nom et métier sont obligatoires.'); return; }
+
+  const person = {
+    id: nextId++,
+    prenom, nom,
+    structure: document.getElementById('f-structure').value.trim(),
+    metier,
+    email:   document.getElementById('f-email').value.trim(),
+    tel:     document.getElementById('f-tel').value.trim(),
+    etage:   document.getElementById('f-etage').value,
+    atelier: document.getElementById('f-atelier').value.trim(),
+    photo:   photoData,
+  };
+
+  const btn = document.getElementById('form-submit');
+  btn.disabled = true; btn.textContent = 'Enregistrement…';
+
+  // Envoi vers Google Sheets si configuré
+  if (CONFIG.SCRIPT_URL) {
+    try {
+      const payload = {...person}; delete payload.id; delete payload.photo;
+      await fetch(CONFIG.SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({action:'add', data: payload})
+      });
+    } catch(e) { console.warn('Sheets error', e); }
+  }
+
+  people.push(person);
+  render();
+  closeOverlay('form-overlay');
+  resetForm();
+  showToast('Votre fiche a bien été ajoutée !');
+  btn.disabled = false; btn.textContent = 'Rejoindre l\'annuaire →';
+}
+
+function resetForm() {
+  ['f-prenom','f-nom','f-structure','f-metier','f-email','f-tel','f-atelier'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('f-etage').value = '';
+  document.getElementById('photo-preview').classList.remove('show');
+  document.getElementById('photo-placeholder').style.display = '';
+  document.getElementById('photo-input').value = '';
+  photoData = '';
+}
+
+// ── OVERLAY HELPERS ──────────────────────────────────────────
+function openOverlay(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeOverlay(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+function closeOnBg(e, id) { if (e.target.id===id) closeOverlay(id); }
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function openConfig() {
+  showToast('Modifiez SCRIPT_URL dans le code HTML');
+}
+</script>
+
+</body>
+</html>
